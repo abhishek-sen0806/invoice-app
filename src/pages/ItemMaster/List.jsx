@@ -212,19 +212,41 @@ const ItemMasterList = () => {
     }
   };
 
-  const handleExport = () => {
-    const header = 'ItemName,Description,SaleRate,DiscountPct';
-    const lines = filteredItems.map(
-      (e) =>
-        `"${(e.name || '').replace(/"/g, '""')}","${(e.description || '').replace(/"/g, '""')}",${e.rate},${e.discount}`
-    );
-    const csvContent = `data:text/csv;charset=utf-8,${header}\n${lines.join('\n')}`;
+   const handleExport = () => {
+    const header = ['Item Name', 'Description', 'Sale Rate', 'Discount %'];
+
+    const rows = filteredItems.map((e) => [
+      e.name || '',
+      e.description || '',
+      e.rate || 0,
+      e.discount || 0,
+    ]);
+
+    // Convert to CSV string safely
+    const csvContent =
+      '\uFEFF' + // ✅ Fix Excel encoding issue
+      [header, ...rows]
+        .map((row) =>
+          row
+            .map((field) =>
+              `"${String(field).replace(/"/g, '""')}"`
+            )
+            .join(',')
+        )
+        .join('\n');
+
+    // Download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
     const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csvContent));
-    link.setAttribute('download', 'items.csv');
-    document.body.appendChild(link);
+    link.href = url;
+    const fileName = `items_${new Date().toISOString().slice(0, 10)}.csv`;
+
+    link.download = fileName;
     link.click();
-    link.remove();
+
+    URL.revokeObjectURL(url);
   };
 
   const descPreview = (text, max = 52) => {
@@ -302,6 +324,7 @@ const ItemMasterList = () => {
             variant="outlined"
             startIcon={<ExportIcon sx={{ color: '#555' }} />}
             onClick={handleExport}
+            disabled={!filteredItems.length}
             sx={{
               color: '#333',
               borderColor: '#e0e0e0',

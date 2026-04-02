@@ -13,7 +13,7 @@ const AuthLayout = () => {
         bgcolor: '#f0f0f0',
       }}
     >
-      <Box sx={{ pt: { xs: 3, sm: 4 }, pb: 1, display: 'flex', justifyContent: 'center' }}>
+      <Box sx={{ bgcolor: 'white', pt: { xs: 2, sm: 2 }, pb: 1, display: 'flex', justifyContent: 'center' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <ReceiptLongIcon sx={{ color: 'text.primary', fontSize: 28 }} />
           <Typography variant="h6" component="div" sx={{ fontWeight: 600, letterSpacing: 0.2 }}>
@@ -37,11 +37,11 @@ const AuthLayout = () => {
         </Container>
       </Box>
 
-      <Box sx={{ py: 2.5, textAlign: 'center' }}>
+      <Box sx={{bgcolor: 'white', py: 2.5, textAlign: 'center' }}>
         <Typography variant="body2" color="text.secondary">
           © 2026 InvoiceApp. All rights reserved.
         </Typography>
-        <Box
+          <Box
           sx={{
             mt: 1,
             display: 'flex',

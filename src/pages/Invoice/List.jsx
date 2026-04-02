@@ -128,8 +128,8 @@ const InvoiceList = () => {
   const [customFrom, setCustomFrom] = useState(toYMD(new Date(new Date().getFullYear(), new Date().getMonth(), 1)));
   const [customTo, setCustomTo] = useState(toYMD(new Date()));
 
-  const [invoices, setInvoices] = useState(mockInvoices);
-  const [metrics, setMetrics] = useState({ invoiceCount: 247, totalAmount: 125847.5 });
+  const [invoices, setInvoices] = useState([]);
+  const [metrics, setMetrics] = useState({});
   const [trend12m, setTrend12m] = useState([]);
   const [topItems, setTopItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -177,8 +177,6 @@ const InvoiceList = () => {
       setTopItems(top);
     } catch {
       setBanner('Some invoice data could not be loaded. Showing sample values where needed.');
-      setInvoices(mockInvoices);
-      setMetrics({ invoiceCount: 247, totalAmount: 125847.5 });
       setTopItems([]);
     } finally {
       setLoading(false);
@@ -236,19 +234,32 @@ const InvoiceList = () => {
   };
 
   const filteredInvoices = useMemo(() => {
-    let rows = invoices.filter(
-      (inv) =>
-        String(inv.invoiceNo).toLowerCase().includes(searchTerm.toLowerCase()) ||
-        String(inv.customerName || '').toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    rows = [...rows].sort((a, b) => {
+    let rows = [...invoices];
+
+    // ✅ Apply search only if searchTerm exists
+    if (searchTerm.trim()) {
+      const term = searchTerm.toLowerCase();
+
+      rows = rows.filter(
+        (inv) =>
+          String(inv.invoiceNo).toLowerCase().includes(term) ||
+          String(inv.customerName || '').toLowerCase().includes(term)
+      );
+    }
+
+    // ✅ Sorting
+    rows.sort((a, b) => {
       const av = a[sort.key];
       const bv = b[sort.key];
+
       if (av == null || bv == null) return 0;
+
       if (av < bv) return sort.dir === 'asc' ? -1 : 1;
       if (av > bv) return sort.dir === 'asc' ? 1 : -1;
+
       return 0;
     });
+
     return rows;
   }, [invoices, searchTerm, sort]);
 
@@ -596,6 +607,7 @@ const InvoiceList = () => {
                     </TableCell>
                   </TableRow>
                 )}
+
                 {filteredInvoices.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((inv) => (
                   <TableRow key={inv.invoiceID} sx={{ '& td': { py: 2.2, borderTop: '1px solid #f4f4f4', borderBottom: 'none' }, '&:hover': { bgcolor: '#fbfbfb' } }}>
                     {columns.invoiceNo && (

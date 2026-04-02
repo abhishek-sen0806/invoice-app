@@ -99,7 +99,22 @@ const Signup = () => {
       newErrors.zip = 'Zip must be exactly 6 digits.';
     }
 
-    if (!formData.currencySymbol.trim() || formData.currencySymbol.length > 5) {
+    // Currency Symbol (Improved)
+    const symbol = formData.currencySymbol.trim();
+
+    // Allow:
+    // - Symbols (₹, $, €)
+    // - 3-letter currency codes (AED, USD, INR)
+    // - Max 5 chars
+    const currencyRegex = /^[A-Za-z₹$€£¥₩₽₿]{1,5}$/;
+
+    if (!symbol) {
+      newErrors.currencySymbol = 'Currency symbol is required.';
+    }
+    else if (symbol.length > 5) {
+      newErrors.currencySymbol = 'Maximum 5 characters allowed.';
+    }
+    else if (!currencyRegex.test(symbol)) {
       newErrors.currencySymbol = 'Enter a valid currency symbol.';
     }
 
@@ -412,43 +427,55 @@ const Signup = () => {
               </Box>
             </Grid>
 
-            <Grid size={{ xs: 12 }}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  mt: { xs: 1, md: 0 },
-                  pt: { xs: 2, md: 0 },
-                  pb: { xs: 1, md: 0 },
-                  position: { xs: 'sticky', md: 'static' },
-                  bottom: { xs: 0, md: 'auto' },
-                  bgcolor: { xs: 'background.paper', md: 'transparent' },
-                  zIndex: 2,
-                }}
-              >
-                <Button
-                  type="submit"
-                  variant="contained"
-                  color="primary"
-                  disableElevation
-                  disabled={isSubmitting}
-                  fullWidth
-                  sx={{
-                    minWidth: { sm: 140 },
-                    maxWidth: { sm: 'none' },
-                    py: 1.25,
-                    px: 3,
-                    borderRadius: 0.5,
-                  }}
-                >
-                  {isSubmitting ? 'Signing up…' : 'Sign Up'}
-                </Button>
-              </Box>
-            </Grid>
+
           </Grid>
 
           <Box sx={{ mt: 4, pt: 2.5, borderTop: '1px solid #eaeaea', textAlign: 'center' }}>
-            <Typography variant="body2" color="text.secondary">
+
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                mt: { xs: 2, md: 0 },
+                pt: { xs: 4, md: 0 },
+                pb: { xs: 1, md: 0 },
+                position: { xs: 'sticky', md: 'static' },
+                bottom: { xs: 0, md: 'auto' },
+                bgcolor: { xs: 'background.paper', md: 'transparent' },
+                zIndex: 2,
+              }}
+            >
+              <Button
+                type="submit"
+                variant="contained"
+                disableElevation
+                disabled={isSubmitting}
+                sx={{
+                  maxWidth: { sm: 'none' },
+                  py: 1,
+                  px: 3,
+                  borderRadius: 0.5,
+
+                  // Default color
+                  backgroundColor: '#5a5959',
+                  color: '#fff',
+
+                  // Hover
+                  '&:hover': {
+                    backgroundColor: '#8e8e8e',
+                  },
+
+                  // Disabled state (exact like screenshot)
+                  '&.Mui-disabled': {
+                    backgroundColor: '#bdbdbd',
+                    color: '#fff',
+                  },
+                }}
+              >
+                {isSubmitting ? 'Signing up…' : 'Sign Up'}
+              </Button>
+            </Box>
+            <Typography sx={{ pt: 4 }} variant="body2" color="text.secondary">
               Already have an account?{' '}
               <Link to="/login" style={{ textDecoration: 'none', color: '#4f5052', fontWeight: 600 }}>
                 Login

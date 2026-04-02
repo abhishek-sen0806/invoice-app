@@ -14,14 +14,16 @@ export function formatDisplayDate(iso) {
 }
 
 /** @param {'Today'|'Week'|'Month'|'Year'|'Custom'} mode */
+
 export function getDateRange(mode, customFrom, customTo) {
   const now = new Date();
   const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
   if (mode === 'Today') {
     const s = startOfDay(now);
-    return { from: s, to: s, label: 'Today' };
+    return { from: toYMD(s), to: toYMD(s), label: 'Today' };
   }
+
   if (mode === 'Week') {
     const s = startOfDay(now);
     const day = s.getDay();
@@ -29,19 +31,29 @@ export function getDateRange(mode, customFrom, customTo) {
     const monday = new Date(s.setDate(diff));
     const sunday = new Date(monday);
     sunday.setDate(monday.getDate() + 6);
-    return { from: monday, to: sunday, label: 'Week' };
+
+    return { from: toYMD(monday), to: toYMD(sunday), label: 'Week' };
   }
+
   if (mode === 'Month') {
     const from = new Date(now.getFullYear(), now.getMonth(), 1);
     const to = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    return { from, to, label: 'Month' };
+    return { from: toYMD(from), to: toYMD(to), label: 'Month' };
   }
+
   if (mode === 'Year') {
     const from = new Date(now.getFullYear(), 0, 1);
     const to = new Date(now.getFullYear(), 11, 31);
-    return { from, to, label: 'Year' };
+    return { from: toYMD(from), to: toYMD(to), label: 'Year' };
   }
+
+  // ✅ Custom (IMPORTANT FIX)
   const from = customFrom ? new Date(customFrom) : new Date(now.getFullYear(), now.getMonth(), 1);
   const to = customTo ? new Date(customTo) : now;
-  return { from: startOfDay(from), to: startOfDay(to), label: 'Custom' };
+
+  return {
+    from: toYMD(startOfDay(from)),
+    to: toYMD(startOfDay(to)),
+    label: 'Custom',
+  };
 }

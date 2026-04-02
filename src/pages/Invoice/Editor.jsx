@@ -268,7 +268,7 @@ const InvoiceEditor = () => {
   };
 
   const buildPayload = () => {
-    const rawNo = parseInt(header.invoiceNo, 10);
+    const rawNo = parseInt(header.invoiceNo.replace(/\D/g, ''), 10) || 0;
     const invoiceNo = Number.isNaN(rawNo) ? null : rawNo;
     const linePayload = calculatedLines.map((line, idx) => ({
       rowNo: idx + 1,
@@ -278,6 +278,7 @@ const InvoiceEditor = () => {
       rate: parseFloat(line.rate) || 0,
       discountPct: parseFloat(line.discount) || 0,
     }));
+
 
     return {
       invoiceNo,
